@@ -1,0 +1,6 @@
+{
+  "name": "OS Dual Chat System",
+  "description": "University Operating Systems C++ project implementing two independent chat systems: TCP Sockets with Multithreading and POSIX Shared Memory with Semaphores, plus native GTK+ 3 GUIs, automated tests, and documentation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

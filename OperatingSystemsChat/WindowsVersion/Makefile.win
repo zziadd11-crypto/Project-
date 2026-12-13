@@ -1,0 +1,43 @@
+WIN_CXX ?= x86_64-w64-mingw32-g++-posix
+CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -O2 -D_WIN32_WINNT=0x0601 -pthread
+LDFLAGS_STATIC := -static -pthread
+NET_LIBS := -lws2_32
+GUI_LIBS := -lgdi32 -luser32 -mwindows
+
+BIN_DIR := bin_win
+
+TARGETS := \
+	$(BIN_DIR)/network_server_win.exe \
+	$(BIN_DIR)/network_client_cli_win.exe \
+	$(BIN_DIR)/network_chat_gui_win.exe \
+	$(BIN_DIR)/shm_chat_cli_win.exe \
+	$(BIN_DIR)/shm_chat_gui_win.exe \
+	$(BIN_DIR)/test_win_shm_chat.exe
+
+.PHONY: all clean
+
+all: $(TARGETS)
+
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+$(BIN_DIR)/network_server_win.exe: NetworkChat_Win/server/win_server_main.cpp NetworkChat_Win/server/win_network_server.cpp NetworkChat_Win/server/win_network_server.hpp NetworkChat_Win/common/win_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) NetworkChat_Win/server/win_server_main.cpp NetworkChat_Win/server/win_network_server.cpp -o $@ $(NET_LIBS) $(LDFLAGS_STATIC)
+
+$(BIN_DIR)/network_client_cli_win.exe: NetworkChat_Win/client/win_network_client_cli.cpp NetworkChat_Win/client/win_network_client.cpp NetworkChat_Win/client/win_network_client.hpp NetworkChat_Win/common/win_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) NetworkChat_Win/client/win_network_client_cli.cpp NetworkChat_Win/client/win_network_client.cpp -o $@ $(NET_LIBS) $(LDFLAGS_STATIC)
+
+$(BIN_DIR)/network_chat_gui_win.exe: NetworkChat_Win/gui/win_network_chat_gui.cpp NetworkChat_Win/client/win_network_client.cpp NetworkChat_Win/client/win_network_client.hpp NetworkChat_Win/common/win_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) NetworkChat_Win/gui/win_network_chat_gui.cpp NetworkChat_Win/client/win_network_client.cpp -o $@ $(NET_LIBS) $(GUI_LIBS) $(LDFLAGS_STATIC)
+
+$(BIN_DIR)/shm_chat_cli_win.exe: SharedMemoryChat_Win/ipc/win_shm_chat_cli.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp SharedMemoryChat_Win/common/win_shm_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) SharedMemoryChat_Win/ipc/win_shm_chat_cli.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp -o $@ $(LDFLAGS_STATIC)
+
+$(BIN_DIR)/shm_chat_gui_win.exe: SharedMemoryChat_Win/gui/win_shm_chat_gui.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp SharedMemoryChat_Win/common/win_shm_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) SharedMemoryChat_Win/gui/win_shm_chat_gui.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp -o $@ $(GUI_LIBS) $(LDFLAGS_STATIC)
+
+$(BIN_DIR)/test_win_shm_chat.exe: SharedMemoryChat_Win/tests/test_win_shm_chat.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp SharedMemoryChat_Win/common/win_shm_protocol.hpp | $(BIN_DIR)
+	$(WIN_CXX) $(CXXFLAGS) SharedMemoryChat_Win/tests/test_win_shm_chat.cpp SharedMemoryChat_Win/ipc/win_shm_chat_manager.cpp SharedMemoryChat_Win/synchronization/win_semaphore_lock.cpp -o $@ $(LDFLAGS_STATIC)
+
+clean:
+	rm -rf $(BIN_DIR) build_win
